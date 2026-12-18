@@ -494,7 +494,7 @@ useEffect(() => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm"
         >
 
-          <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center dark:bg-[#111]">
+          <div className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-7 text-center text-gray-900 shadow-2xl dark:border-white/10 dark:bg-[#171717] dark:text-white">
 
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-600/10 text-blue-600">
               <Trophy size={30} />
@@ -504,7 +504,7 @@ useEffect(() => {
               LEVEL {difficulty.levelNumber} COMPLETED
             </p>
 
-           <p className="mt-2 text-3xl font-black">
+           <p className="mt-2 text-3xl font-black text-gray-900 dark:text-white">
   {stars === 3
     ? "Outstanding!"
     : stars === 2
@@ -539,7 +539,7 @@ useEffect(() => {
               You found every hidden word in {formatTime(seconds)}.
             </p> 
              
-             <div className="mt-6 rounded-xl border border-blue-600/20 bg-blue-600/[0.06] p-4">
+             <div className="mt-6 rounded-xl border border-blue-600/20 bg-blue-50 p-4 dark:bg-blue-950/40">
 
   <p className="text-xs font-bold tracking-widest text-blue-600">
     YOUR FINAL SCORE
@@ -551,7 +551,7 @@ useEffect(() => {
   </p>
 
 </div>
-            <div className="mt-6 rounded-xl bg-black/[0.04] p-4 dark:bg-white/[0.05]">
+            <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-white/10 dark:bg-[#222]">
               <p className="text-xs text-black/50 dark:text-white/50">
                 YOUR NEXT DESTINATION
               </p>
@@ -566,7 +566,7 @@ useEffect(() => {
 {difficulty.levelNumber < 50 && (
               <button
                 onClick={onNextLevel}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white transition hover:bg-blue-700"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]"
               >
                 Next Level
                 <ArrowRight size={18} />
