@@ -199,8 +199,14 @@ const handleLevelComplete = (
 };
 
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sound, setSound] = useState(true);
   
+  const [sound, setSound] = useState(
+  () => localStorage.getItem("wordvault-sound") !== "off"
+);
+
+useEffect(() => {
+  localStorage.setItem("wordvault-sound", sound ? "on" : "off");
+}, [sound]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -446,6 +452,8 @@ if (activeDifficulty) {
       onComplete={handleLevelComplete}
       onNextLevel={startNextLevel}
       isLastLevel={activeDifficulty.levelNumber === 50}
+      soundEnabled={sound}
+      darkMode={dark}
     />
   );
 }

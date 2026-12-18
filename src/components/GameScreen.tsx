@@ -23,7 +23,46 @@ type GameScreenProps = {
   onComplete: (levelNumber: number, stars: number) => void;
   onNextLevel: () => void;
   isLastLevel: boolean;
+  soundEnabled: boolean;
+  darkMode: boolean;
 };
+
+function playGameSound(type: "found" | "complete") {
+  try {
+    const audio = new AudioContext();
+
+    const notes =
+      type === "complete"
+        ? [523.25, 659.25, 783.99]
+        : [659.25];
+
+    notes.forEach((frequency, index) => {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+
+      const startTime = audio.currentTime + index * 0.13;
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.15, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.2);
+
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+
+      oscillator.start(startTime);
+      oscillator.stop(startTime + 0.22);
+    });
+
+    window.setTimeout(() => {
+      void audio.close();
+    }, 1000);
+  } catch {
+    // Sound is optional; the game should continue if audio is unavailable.
+  }
+}
 
 export default function GameScreen({
   difficulty,
@@ -31,6 +70,8 @@ export default function GameScreen({
   onComplete,
   onNextLevel,
   isLastLevel,
+  soundEnabled,
+  darkMode,
 }: GameScreenProps) {
   const [puzzle, setPuzzle] = useState(() =>
     generatePuzzle(difficulty)
@@ -91,14 +132,18 @@ useEffect(() => {
     return () => window.clearInterval(interval);
   }, [completed]);
 
-  useEffect(() => {
-    if (
-      puzzle.words.length > 0 &&
-      foundWords.length === puzzle.words.length
-    ) {
-      setCompleted(true);
+useEffect(() => {
+  if (
+    puzzle.words.length > 0 &&
+    foundWords.length === puzzle.words.length
+  ) {
+    if (soundEnabled) {
+      playGameSound("complete");
     }
-  }, [foundWords, puzzle.words.length]);
+
+    setCompleted(true);
+  }
+}, [foundWords, puzzle.words.length, soundEnabled]);
 
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
@@ -213,6 +258,9 @@ useEffect(() => {
 
       if (matchedWord) {
   if (!foundWords.includes(matchedWord)) {
+    if (soundEnabled) {
+  playGameSound("found");
+}
     setFoundWords((previous) => [
       ...previous,
       matchedWord,
@@ -383,13 +431,13 @@ useEffect(() => {
 
       </section>
 
-<section>
+<section className="mb-6">
   <div className="mb-3 flex items-center justify-between">
     <h3 className="text-sm font-bold text-gray-900 dark:text-white">
       Words to find
     </h3>
 
-    <span className="text-xs text-black/40 dark:text-white/40">
+    <span className="text-xs text-gray-500 dark:text-gray-400">
       {puzzle.words.length} words
     </span>
   </div>
@@ -401,11 +449,34 @@ useEffect(() => {
       return (
         <span
           key={word}
-          className={`text-sm font-bold transition-colors ${
-            found
-              ? "text-blue-600 line-through opacity-60 dark:text-blue-400"
-              : "text-black dark:text-white"
-          }`}
+          className="rounded-lg border px-3 py-2 text-sm font-bold transition-colors"
+          style={{
+            color: found
+              ? darkMode
+                ? "#60A5FA"
+                : "#2563EB"
+              : darkMode
+                ? "#FFFFFF"
+                : "#111827",
+
+            backgroundColor: darkMode
+              ? found
+                ? "#172554"
+                : "#1A1A1A"
+              : found
+                ? "#EFF6FF"
+                : "#FFFFFF",
+
+            borderColor: darkMode
+              ? found
+                ? "#1D4ED8"
+                : "#333333"
+              : "#E5E7EB",
+
+            textDecoration: found ? "line-through" : "none",
+
+            opacity: found ? 0.7 : 1,
+          }}
         >
           {word}
         </span>
